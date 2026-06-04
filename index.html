@@ -17,6 +17,8 @@
       --amber: #e8a12b;
       --red: #df3b36;
       --green: #8bd47d;
+      --ease-out: cubic-bezier(.16, 1, .3, 1);
+      --ease-live: cubic-bezier(.22, .9, .22, 1);
     }
 
     * { box-sizing: border-box; }
@@ -361,23 +363,27 @@
     }
 
     .car {
+      --lane-x: 0px;
+      --scale: 1;
       position: absolute;
-      left: calc(50% - 18px);
-      bottom: -58px;
+      left: 50%;
+      bottom: -80px;
       width: 36px;
       height: 72px;
       border-radius: 18px 18px 10px 10px;
       background: #f6f6f6;
       box-shadow: 0 0 26px rgba(255,255,255,.25);
+      transform: translateX(calc(-50% + var(--lane-x))) scale(var(--scale));
+      will-change: transform, opacity;
       animation: drive 7s linear infinite;
     }
 
-    .car.two { left: calc(50% - 115px); animation-delay: -2.5s; transform: scale(.84); opacity: .7; }
-    .car.three { left: calc(50% + 88px); animation-delay: -5s; transform: scale(.76); opacity: .55; }
+    .car.two { --lane-x: -96px; --scale: .84; animation-delay: -2.5s; opacity: .7; }
+    .car.three { --lane-x: 88px; --scale: .76; animation-delay: -5s; opacity: .55; }
 
     @keyframes drive {
-      from { bottom: -80px; }
-      to { bottom: 560px; }
+      from { transform: translateX(calc(-50% + var(--lane-x))) translateY(0) scale(var(--scale)); }
+      to { transform: translateX(calc(-50% + var(--lane-x))) translateY(-640px) scale(var(--scale)); }
     }
 
     .memory-pin {
@@ -391,6 +397,10 @@
       place-items: center;
       font-size: 12px;
       font-weight: 700;
+      opacity: 0;
+      transform: scale(.72);
+      will-change: transform, opacity;
+      animation: pin-pop .7s var(--ease-out) forwards;
     }
 
     .memory-pin::after {
@@ -408,9 +418,15 @@
       text-align: left;
     }
 
-    .pin-1 { width: 62px; height: 62px; left: 42%; top: 22%; color: var(--amber); }
-    .pin-2 { width: 54px; height: 54px; left: 58%; top: 44%; }
-    .pin-3 { width: 46px; height: 46px; left: 36%; top: 68%; color: var(--green); }
+    .pin-1 { width: 62px; height: 62px; left: 42%; top: 22%; color: var(--amber); animation-delay: .2s; }
+    .pin-2 { width: 54px; height: 54px; left: 58%; top: 44%; animation-delay: .55s; }
+    .pin-3 { width: 46px; height: 46px; left: 36%; top: 68%; color: var(--green); animation-delay: .9s; }
+
+    @keyframes pin-pop {
+      0% { opacity: 0; transform: scale(.72); }
+      72% { opacity: 1; transform: scale(1.08); }
+      100% { opacity: 1; transform: scale(1); }
+    }
 
     .pulse {
       position: absolute;
@@ -472,6 +488,8 @@
       border-radius: 99px;
       background: linear-gradient(180deg, rgba(77,185,255,.25), var(--cyan) 42%, var(--cyan) 64%, rgba(139,212,125,.9));
       box-shadow: 0 0 32px rgba(77,185,255,.35);
+      transform-origin: top;
+      animation: route-draw 1s var(--ease-live) both;
     }
 
     .route-line.safe {
@@ -480,6 +498,7 @@
       height: 44%;
       background: linear-gradient(180deg, rgba(139,212,125,0), var(--green));
       box-shadow: 0 0 28px rgba(139,212,125,.34);
+      animation-delay: 1.15s;
     }
 
     .lane-shift {
@@ -493,6 +512,8 @@
       border-radius: 0 42px 0 0;
       transform: translateX(-3px) skewY(-12deg);
       filter: drop-shadow(0 0 18px rgba(139,212,125,.42));
+      clip-path: inset(0 100% 0 0);
+      animation: lane-reveal .82s var(--ease-live) .72s forwards;
     }
 
     .pin {
@@ -501,6 +522,7 @@
       place-items: center;
       border-radius: 50%;
       font-weight: 700;
+      will-change: transform, opacity;
     }
 
     .pin.crash {
@@ -512,6 +534,7 @@
       color: #fff;
       background: rgba(223,59,54,.2);
       box-shadow: 0 0 42px rgba(223,59,54,.68);
+      animation: pin-pop .58s var(--ease-out) .42s both;
     }
 
     .pin.crash::before {
@@ -531,6 +554,7 @@
       border-radius: 18px 18px 10px 10px;
       background: rgba(255,255,255,.84);
       box-shadow: 0 0 24px rgba(255,255,255,.28);
+      animation: reporter-pass 5.6s ease-in-out infinite;
     }
 
     .pin.following {
@@ -541,6 +565,7 @@
       border-radius: 18px 18px 10px 10px;
       background: #fff;
       box-shadow: 0 0 32px rgba(139,212,125,.45);
+      animation: follow-shift 5.6s var(--ease-live) infinite;
     }
 
     .map-callout {
@@ -553,6 +578,7 @@
       background: rgba(10,12,16,.78);
       border: 1px solid rgba(255,255,255,.12);
       backdrop-filter: blur(18px);
+      animation: callout-in .62s var(--ease-out) .9s both;
     }
 
     .map-callout span {
@@ -615,11 +641,97 @@
       text-transform: uppercase;
     }
 
+    .route-card-row {
+      opacity: 0;
+      transform: translateY(10px);
+      animation: row-in .56s var(--ease-out) forwards;
+    }
+
+    .route-card-row:nth-child(1) { animation-delay: 1.05s; }
+    .route-card-row:nth-child(2) { animation-delay: 1.24s; }
+    .route-card-row:nth-child(3) { animation-delay: 1.43s; }
+
+    @keyframes route-draw {
+      from { transform: scaleY(0); opacity: .25; }
+      to { transform: scaleY(1); opacity: 1; }
+    }
+
+    @keyframes lane-reveal {
+      to { clip-path: inset(0 0 0 0); }
+    }
+
+    @keyframes reporter-pass {
+      0%, 100% { transform: translateY(-14px); opacity: .4; }
+      28%, 68% { transform: translateY(0); opacity: 1; }
+    }
+
+    @keyframes follow-shift {
+      0%, 18% { transform: translateX(-138px) translateY(40px); opacity: .45; }
+      42%, 78% { transform: translateX(0) translateY(0); opacity: 1; }
+      100% { transform: translateX(0) translateY(-18px); opacity: .65; }
+    }
+
+    @keyframes callout-in {
+      from { opacity: 0; transform: translateY(12px) scale(.96); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    @keyframes row-in {
+      to { opacity: 1; transform: translateY(0); }
+    }
+
     .split {
       display: grid;
       grid-template-columns: 1fr 1fr;
       gap: 48px;
       align-items: center;
+    }
+
+    .reality {
+      background: #f7f7f7;
+    }
+
+    .reality-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 1px;
+      background: var(--line);
+      border: 1px solid var(--line);
+    }
+
+    .reality-card {
+      min-height: 260px;
+      padding: 26px;
+      background: #fff;
+    }
+
+    .reality-card span {
+      display: block;
+      margin-bottom: 28px;
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 700;
+      text-transform: uppercase;
+    }
+
+    .reality-card h3 {
+      margin: 0;
+      font-size: 22px;
+      line-height: 1.15;
+    }
+
+    .reality-card p {
+      margin: 12px 0 0;
+      color: var(--muted);
+      line-height: 1.5;
+    }
+
+    .reality-card a {
+      display: inline-block;
+      margin-top: 18px;
+      color: var(--blue);
+      font-size: 13px;
+      font-weight: 700;
     }
 
     .spec-list {
@@ -757,6 +869,7 @@
       .concept-note { left: 20px; right: 20px; bottom: 18px; }
       section { padding: 68px 20px; }
       .feature-grid, .split { grid-template-columns: 1fr; }
+      .reality-grid { grid-template-columns: 1fr 1fr; }
       .incident-board { grid-template-columns: 1fr; }
       .map-view { min-height: 500px; }
       .guidance-panel { padding: 34px 24px; }
@@ -783,6 +896,23 @@
       .pin-1 { left: 38%; }
       .pin-2 { left: 62%; }
       .pin-3 { left: 32%; }
+      .reality-grid { grid-template-columns: 1fr; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
+
+      *,
+      *::before,
+      *::after {
+        animation-duration: .001ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: .001ms !important;
+      }
+
+      .lane-shift { clip-path: inset(0 0 0 0); }
+      .memory-pin,
+      .route-card-row { opacity: 1; transform: none; }
     }
   </style>
 </head>
@@ -790,11 +920,11 @@
   <header class="nav">
     <a class="mark" href="#">SWARM</a>
     <nav class="nav-links" aria-label="Primary">
-      <a href="#overview">Vehicles</a>
-      <a href="#fleet">Energy</a>
-      <a href="#privacy">Charging</a>
-      <a href="#examples">Discover</a>
-      <a href="#privacy">Shop</a>
+      <a href="#overview">Overview</a>
+      <a href="#fleet">Fleet Memory</a>
+      <a href="#routing">Routing</a>
+      <a href="#today">Reality</a>
+      <a href="#privacy">Privacy</a>
     </nav>
     <div class="nav-actions">
       <a href="#overview">Concept</a>
@@ -928,6 +1058,41 @@
                 <span>Marker fades unless approaching vehicles keep confirming the blockage.</span>
               </div>
             </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="reality" id="today">
+      <div class="section-inner">
+        <div class="center">
+          <h2>What Tesla already says it does.</h2>
+          <p class="lead">Swarm Vision is not “fleet learning” renamed. Tesla already describes route following, lane changes, object navigation, live traffic, and fleet telemetry. The gap this concept explores is live, route-specific road-event memory from nearby vehicles.</p>
+        </div>
+
+        <div class="reality-grid" aria-label="Current public Tesla capabilities compared with Swarm Vision">
+          <div class="reality-card">
+            <span>Already public</span>
+            <h3>FSD navigates routes and objects.</h3>
+            <p>Tesla says FSD (Supervised) can follow navigation routes, make lane changes, and navigate around vehicles and objects with driver supervision.</p>
+            <a href="https://www.tesla.com/support/fsd">Tesla FSD Support</a>
+          </div>
+          <div class="reality-card">
+            <span>Already public</span>
+            <h3>Navigation uses live traffic.</h3>
+            <p>Tesla navigation includes live traffic updates with Premium Connectivity and routing features for trip planning.</p>
+            <a href="https://www.tesla.com/features/navigation">Tesla Navigation</a>
+          </div>
+          <div class="reality-card">
+            <span>Already public</span>
+            <h3>The fleet sends telemetry.</h3>
+            <p>Tesla describes anonymized trip mileage packets and collision telemetry used for safety reporting and engineering insight.</p>
+            <a href="https://www.tesla.com/fsd/safety">Tesla Safety Report</a>
+          </div>
+          <div class="reality-card">
+            <span>Concept gap</span>
+            <h3>Live semantic hazard pins.</h3>
+            <p>This page proposes short-lived map intelligence: one Tesla spots a lane-blocking event, later Teslas see a route pin and can prepare earlier.</p>
           </div>
         </div>
       </div>
